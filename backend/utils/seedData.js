@@ -1,0 +1,366 @@
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import Product from '../models/Product.js';
+import User from '../models/User.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
+
+const products = [
+  {
+    name: 'iPhone 15 Pro Max',
+    brand: 'Apple',
+    description: 'Titanium design with A17 Pro chip. The most powerful iPhone ever with advanced camera system, ProMotion display, and Action Button.',
+    price: 148900,
+    originalPrice: 159900,
+    image: '/phones/iphone-15-pro-max.png',
+    images: [],
+    category: 'flagship',
+    specs: ['256GB Storage', 'Titanium Body', 'A17 Pro Chip'],
+    detailedSpecs: {
+      processor: 'Apple A17 Pro',
+      ram: '8GB',
+      storage: '256GB / 512GB / 1TB',
+      display: '6.7" Super Retina XDR OLED, 120Hz ProMotion',
+      battery: '4441 mAh',
+      camera: '48MP Main + 12MP Ultra Wide + 12MP Telephoto',
+      os: 'iOS 17',
+    },
+    rating: 4.9,
+    numReviews: 245,
+    stock: 15,
+    tag: 'Titanium',
+    isFeatured: true,
+  },
+  {
+    name: 'Samsung Galaxy S24 Ultra',
+    brand: 'Samsung',
+    description: 'Galaxy AI is here. Epic capabilities with Snapdragon 8 Gen 3 for Galaxy, 200MP camera, built-in S-Pen, and titanium frame.',
+    price: 129999,
+    originalPrice: 144999,
+    image: '/phones/samsung-s24-ultra.png',
+    images: [],
+    category: 'flagship',
+    specs: ['Galaxy AI', '200MP Camera', 'S-Pen Included'],
+    detailedSpecs: {
+      processor: 'Snapdragon 8 Gen 3 for Galaxy',
+      ram: '12GB',
+      storage: '256GB / 512GB / 1TB',
+      display: '6.8" Dynamic AMOLED 2X, 120Hz',
+      battery: '5000 mAh',
+      camera: '200MP Main + 12MP Ultra Wide + 50MP Telephoto + 10MP Telephoto',
+      os: 'Android 14 / One UI 6.1',
+    },
+    rating: 4.8,
+    numReviews: 189,
+    stock: 20,
+    tag: 'AI Ready',
+    isFeatured: true,
+  },
+  {
+    name: 'Google Pixel 8 Pro',
+    brand: 'Google',
+    description: 'The most "Pro" Pixel ever built. Powered by Google AI with Tensor G3 chip and best-in-class computational photography.',
+    price: 98999,
+    originalPrice: 106999,
+    image: '/phones/google-pixel-8-pro.png',
+    images: [],
+    category: 'flagship',
+    specs: ['Tensor G3', 'Best Camera', '7 Years Updates'],
+    detailedSpecs: {
+      processor: 'Google Tensor G3',
+      ram: '12GB',
+      storage: '128GB / 256GB / 512GB / 1TB',
+      display: '6.7" LTPO OLED, 120Hz',
+      battery: '5050 mAh',
+      camera: '50MP Main + 48MP Ultra Wide + 48MP Telephoto',
+      os: 'Android 14',
+    },
+    rating: 4.7,
+    numReviews: 156,
+    stock: 12,
+    tag: 'Best Camera',
+    isFeatured: true,
+  },
+  {
+    name: 'OnePlus 12',
+    brand: 'OnePlus',
+    description: 'Smooth beyond belief. Powered by the Trinity Engine with Snapdragon 8 Gen 3 and Hasselblad Camera System.',
+    price: 64999,
+    originalPrice: 69999,
+    image: '/phones/oneplus-12.png',
+    images: [],
+    category: 'flagship',
+    specs: ['Snapdragon 8 Gen 3', '100W Charging', 'Hasselblad Camera'],
+    detailedSpecs: {
+      processor: 'Snapdragon 8 Gen 3',
+      ram: '12GB / 16GB',
+      storage: '256GB / 512GB',
+      display: '6.82" 2K LTPO AMOLED, 120Hz',
+      battery: '5400 mAh',
+      camera: '50MP Main + 48MP Ultra Wide + 64MP Telephoto',
+      os: 'Android 14 / OxygenOS 14',
+    },
+    rating: 4.6,
+    numReviews: 210,
+    stock: 25,
+    tag: 'Fastest',
+    isFeatured: true,
+  },
+  {
+    name: 'Xiaomi 14 Ultra',
+    brand: 'Xiaomi',
+    description: 'Leica Summilux optical lens system for professional photography. Premium flagship experience with titanium frame.',
+    price: 89999,
+    originalPrice: 99999,
+    image: '/phones/xiaomi-14-ultra.png',
+    images: [],
+    category: 'flagship',
+    specs: ['Leica Quad Camera', 'Snapdragon 8 Gen 3', 'WQHD+ Display'],
+    detailedSpecs: {
+      processor: 'Snapdragon 8 Gen 3',
+      ram: '16GB',
+      storage: '512GB',
+      display: '6.73" LTPO AMOLED, 120Hz, WQHD+',
+      battery: '5300 mAh',
+      camera: '50MP Main (Leica) + 50MP Ultra Wide + 50MP Telephoto + 50MP Periscope',
+      os: 'Android 14 / HyperOS',
+    },
+    rating: 4.5,
+    numReviews: 98,
+    stock: 8,
+    tag: 'Leica Lens',
+    isFeatured: true,
+  },
+  {
+    name: 'Nothing Phone (2)',
+    brand: 'Nothing',
+    description: 'Iconic Glyph Interface. New Nothing OS 2.0 with unique design, transparent back, and premium performance.',
+    price: 36999,
+    originalPrice: 44999,
+    image: '/phones/nothing-phone-2.png',
+    images: [],
+    category: 'mid-range',
+    specs: ['Glyph Interface', 'Nothing OS 2.0', 'Snapdragon 8+ Gen 1'],
+    detailedSpecs: {
+      processor: 'Snapdragon 8+ Gen 1',
+      ram: '8GB / 12GB',
+      storage: '128GB / 256GB',
+      display: '6.7" LTPO OLED, 120Hz',
+      battery: '4700 mAh',
+      camera: '50MP Main + 50MP Ultra Wide',
+      os: 'Android 14 / Nothing OS 2.5',
+    },
+    rating: 4.4,
+    numReviews: 312,
+    stock: 30,
+    tag: 'Unique',
+    isFeatured: true,
+  },
+  {
+    name: 'iPhone 14',
+    brand: 'Apple',
+    description: 'Big and bigger. The reliable Apple experience with A15 Bionic chip, excellent camera system, and Ceramic Shield front.',
+    price: 59900,
+    originalPrice: 69900,
+    image: '/phones/iphone-14.png',
+    images: [],
+    category: 'flagship',
+    specs: ['A15 Bionic', 'Ceramic Shield', 'All-day Battery'],
+    detailedSpecs: {
+      processor: 'Apple A15 Bionic',
+      ram: '6GB',
+      storage: '128GB / 256GB / 512GB',
+      display: '6.1" Super Retina XDR OLED',
+      battery: '3279 mAh',
+      camera: '12MP Main + 12MP Ultra Wide',
+      os: 'iOS 16 (upgradable to iOS 17)',
+    },
+    rating: 4.8,
+    numReviews: 450,
+    stock: 35,
+    tag: 'Popular',
+    isFeatured: false,
+  },
+  {
+    name: 'Samsung Galaxy A54 5G',
+    brand: 'Samsung',
+    description: 'Awesome Galaxy experience with 5G, Super AMOLED display, IP67 waterproof, and long-lasting 5000mAh battery.',
+    price: 27999,
+    originalPrice: 38999,
+    image: '/phones/samsung-galaxy-a54.png',
+    images: [],
+    category: 'mid-range',
+    specs: ['5G Ready', 'Super AMOLED', 'IP67 Waterproof'],
+    detailedSpecs: {
+      processor: 'Exynos 1380',
+      ram: '8GB',
+      storage: '128GB / 256GB',
+      display: '6.4" FHD+ Super AMOLED, 120Hz',
+      battery: '5000 mAh',
+      camera: '50MP Main + 12MP Ultra Wide + 5MP Macro',
+      os: 'Android 13 / One UI 5.1',
+    },
+    rating: 4.3,
+    numReviews: 567,
+    stock: 50,
+    tag: 'Value King',
+    isFeatured: false,
+  },
+  {
+    name: 'Realme GT 5 Pro',
+    brand: 'Realme',
+    description: 'Flagship killer with Snapdragon 8 Gen 3, 144Hz AMOLED display, and 100W SUPERVOOC fast charging.',
+    price: 35999,
+    originalPrice: 39999,
+    image: '/phones/realme-gt5-pro.png',
+    images: [],
+    category: 'mid-range',
+    specs: ['Snapdragon 8 Gen 3', '144Hz Display', '100W Charging'],
+    detailedSpecs: {
+      processor: 'Snapdragon 8 Gen 3',
+      ram: '8GB / 12GB',
+      storage: '128GB / 256GB',
+      display: '6.78" AMOLED, 144Hz, 2K',
+      battery: '5400 mAh',
+      camera: '50MP Sony IMX890 + 8MP Ultra Wide + 32MP Periscope',
+      os: 'Android 14 / Realme UI 5.0',
+    },
+    rating: 4.5,
+    numReviews: 123,
+    stock: 18,
+    tag: 'Flagship Killer',
+    isFeatured: false,
+  },
+  {
+    name: 'Poco X6 Pro',
+    brand: 'Poco',
+    description: 'Performance beast with Dimensity 8300-Ultra, 120Hz AMOLED display, and 67W turbo charging at unbeatable price.',
+    price: 18999,
+    originalPrice: 24999,
+    image: '/phones/poco-x6-pro.png',
+    images: [],
+    category: 'budget',
+    specs: ['Dimensity 8300-Ultra', '120Hz AMOLED', '67W Charging'],
+    detailedSpecs: {
+      processor: 'MediaTek Dimensity 8300-Ultra',
+      ram: '8GB / 12GB',
+      storage: '128GB / 256GB',
+      display: '6.67" FHD+ AMOLED, 120Hz',
+      battery: '5000 mAh',
+      camera: '64MP Main + 8MP Ultra Wide + 2MP Macro',
+      os: 'Android 14 / MIUI 14',
+    },
+    rating: 4.2,
+    numReviews: 789,
+    stock: 60,
+    tag: 'Budget King',
+    isFeatured: false,
+  },
+  {
+    name: 'Vivo V30 Pro',
+    brand: 'Vivo',
+    description: 'Zeiss camera system with portrait master capabilities. Stunning design, AMOLED display, and 80W FlashCharge.',
+    price: 33999,
+    originalPrice: 39999,
+    image: '/phones/vivo-v30-pro.png',
+    images: [],
+    category: 'mid-range',
+    specs: ['Zeiss Camera', 'Dimensity 8200', '80W Charging'],
+    detailedSpecs: {
+      processor: 'MediaTek Dimensity 8200',
+      ram: '8GB / 12GB',
+      storage: '128GB / 256GB',
+      display: '6.78" FHD+ AMOLED, 120Hz',
+      battery: '5000 mAh',
+      camera: '50MP Zeiss Main + 50MP Ultra Wide + 50MP Telephoto',
+      os: 'Android 14 / FunTouchOS 14',
+    },
+    rating: 4.3,
+    numReviews: 234,
+    stock: 22,
+    tag: 'Camera Pro',
+    isFeatured: false,
+  },
+  {
+    name: 'iQOO 12',
+    brand: 'iQOO',
+    description: 'The gaming powerhouse with Snapdragon 8 Gen 3, 144Hz E7 AMOLED display, and 120W FlashCharge.',
+    price: 49999,
+    originalPrice: 57999,
+    image: '/phones/iqoo-12.png',
+    images: [],
+    category: 'flagship',
+    specs: ['Snapdragon 8 Gen 3', '144Hz E7 AMOLED', '120W Charging'],
+    detailedSpecs: {
+      processor: 'Snapdragon 8 Gen 3',
+      ram: '12GB / 16GB',
+      storage: '256GB / 512GB',
+      display: '6.78" 2K E7 AMOLED, 144Hz',
+      battery: '5000 mAh',
+      camera: '50MP Main + 13MP Ultra Wide + 64MP Telephoto',
+      os: 'Android 14 / FunTouchOS 14',
+    },
+    rating: 4.6,
+    numReviews: 167,
+    stock: 14,
+    tag: 'Gaming Beast',
+    isFeatured: false,
+  },
+];
+
+const adminUser = {
+  name: 'Admin',
+  email: 'admin@phonewale.com',
+  password: 'admin123',
+  phone: '+91 98765 43210',
+  role: 'admin',
+};
+
+const seedDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('📦 Connected to MongoDB for seeding...');
+
+    await Product.deleteMany({});
+    await User.deleteMany({});
+    console.log('🗑️  Cleared existing products and users');
+
+    const createdProducts = await Product.insertMany(products);
+    console.log(`✅ ${createdProducts.length} products seeded`);
+
+    const admin = await User.create(adminUser);
+    console.log(`✅ Admin user created: ${admin.email}`);
+
+    const testUser = await User.create({
+      name: 'Test User',
+      email: 'user@phonewale.com',
+      password: 'user123',
+      phone: '+91 12345 67890',
+      role: 'user',
+      addresses: [{
+        fullName: 'Test User',
+        phone: '+91 12345 67890',
+        street: 'Near Bus Stand, Main Road',
+        city: 'Idar',
+        state: 'Gujarat',
+        pincode: '383430',
+        isDefault: true,
+      }],
+    });
+    console.log(`✅ Test user created: ${testUser.email}`);
+
+    console.log('\n🎉 Database seeded successfully!');
+    console.log('📧 Admin Login: admin@phonewale.com / admin123');
+    console.log('📧 User Login: user@phonewale.com / user123');
+
+    process.exit(0);
+  } catch (error) {
+    console.error('❌ Seed Error:', error.message);
+    process.exit(1);
+  }
+};
+
+seedDB();
